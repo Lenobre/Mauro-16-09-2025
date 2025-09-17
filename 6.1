@@ -1,0 +1,73 @@
+import 'package:flutter/material.dart';
+import 'dart:math';
+
+void main() {
+  runApp(MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      home: RaioScreen(),
+    );
+  }
+}
+
+class RaioScreen extends StatelessWidget {
+  final TextEditingController _raioController = TextEditingController();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text("Raio do Círculo")),
+      body: Padding(
+        padding: EdgeInsets.all(16.0),
+        child: Column(
+          children: [
+            TextField(
+              controller: _raioController,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(
+                labelText: "Informe o Raio",
+              ),
+            ),
+            SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: () {
+                double raio = double.parse(_raioController.text);
+                double area = pi * pow(raio, 2);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => AreaScreen(area: area),
+                  ),
+                );
+              },
+              child: Text("Calcular Área"),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class AreaScreen extends StatelessWidget {
+  final double area;
+
+  AreaScreen({required this.area});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text("Área do Círculo")),
+      body: Center(
+        child: Text(
+          "Área: ${area.toStringAsFixed(2)}",
+          style: TextStyle(fontSize: 24),
+        ),
+      ),
+    );
+  }
+}
