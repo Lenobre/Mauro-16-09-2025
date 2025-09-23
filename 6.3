@@ -1,0 +1,128 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart'; // Para formatar datas
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Calculadora de Idade',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: const BirthDateScreen(),
+    );
+  }
+}
+
+class BirthDateScreen extends StatefulWidget {
+  const BirthDateScreen({super.key});
+
+  @override
+  State<BirthDateScreen> createState() => _BirthDateScreenState();
+}
+
+class _BirthDateScreenState extends State<BirthDateScreen> {
+  DateTime? selectedDate;
+
+  Future<void> _selectDate(BuildContext context) async {
+    final DateTime today = DateTime.now();
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: DateTime(2000),
+      firstDate: DateTime(1900),
+      lastDate: today,
+    );
+
+    if (picked != null) {
+      setState(() {
+        selectedDate = picked;
+      });
+    }
+  }
+
+  void _goToResultScreen() {
+    if (selectedDate != null) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => AgeResultScreen(birthDate: selectedDate!),
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    String dateText = selectedDate != null
+        ? DateFormat('dd/MM/yyyy').format(selectedDate!)
+        : 'Nenhuma data selecionada';
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Informe sua data de nascimento'),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(24.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              'Data selecionada: $dateText',
+              style: const TextStyle(fontSize: 18),
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: () => _selectDate(context),
+              child: const Text('Selecionar Data'),
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: selectedDate != null ? _goToResultScreen : null,
+              child: const Text('Calcular Idade'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class AgeResultScreen extends StatelessWidget {
+  final DateTime birthDate;
+
+  const AgeResultScreen({super.key, required this.birthDate});
+
+  int _calculateAge(DateTime birthDate) {
+    DateTime today = DateTime.now();
+    int age = today.year - birthDate.year;
+
+    if (today.month < birthDate.month ||
+        (today.month == birthDate.month && today.day < birthDate.day)) {
+      age--;
+    }
+
+    return age;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final int age = _calculateAge(birthDate);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Sua Idade'),
+      ),
+      body: Center(
+        child: Text(
+          'Você tem $age anos.',
+          style: const TextStyle(fontSize: 28),
+        ),
+      ),
+    );
+  }
+}
