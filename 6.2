@@ -1,0 +1,137 @@
+import 'package:flutter/material.dart';
+import 'dart:math';
+
+void main() {
+  runApp(CircleCalculatorApp());
+}
+
+class CircleCalculatorApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Calculadora de Círculo',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: CircleCalculatorHome(),
+    );
+  }
+}
+
+class CircleCalculatorHome extends StatefulWidget {
+  @override
+  _CircleCalculatorHomeState createState() => _CircleCalculatorHomeState();
+}
+
+class _CircleCalculatorHomeState extends State<CircleCalculatorHome>
+    with SingleTickerProviderStateMixin {
+  late TabController _tabController;
+  double _raio = 0.0;
+  final _formKey = GlobalKey<FormState>();
+  final _raioController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 4, vsync: this);
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    _raioController.dispose();
+    super.dispose();
+  }
+
+  double get _diametro => 2 * _raio;
+  double get _circunferencia => 2 * pi * _raio;
+  double get _area => pi * pow(_raio, 2);
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Calculadora de Círculo'),
+        bottom: TabBar(
+          controller: _tabController,
+          tabs: [
+            Tab(text: 'Raio'),
+            Tab(text: 'Diâmetro'),
+            Tab(text: 'Circunferência'),
+            Tab(text: 'Área'),
+          ],
+        ),
+      ),
+      body: TabBarView(
+        controller: _tabController,
+        children: [
+          // Aba Raio
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                children: [
+                  TextFormField(
+                    controller: _raioController,
+                    decoration: InputDecoration(
+                      labelText: 'Digite o raio do círculo',
+                      border: OutlineInputBorder(),
+                    ),
+                    keyboardType: TextInputType.numberWithOptions(decimal: true),
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Informe um valor válido';
+                      }
+                      final raio = double.tryParse(value);
+                      if (raio == null || raio <= 0) {
+                        return 'O raio deve ser maior que 0';
+                      }
+                      return null;
+                    },
+                  ),
+                  SizedBox(height: 20),
+                  ElevatedButton(
+                    onPressed: () {
+                      if (_formKey.currentState!.validate()) {
+                        setState(() {
+                          _raio = double.parse(_raioController.text);
+                          _tabController.animateTo(1); // Vai para a próxima aba
+                        });
+                      }
+                    },
+                    child: Text('Calcular'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          // Aba Diâmetro
+          Center(
+            child: Text(
+              'Diâmetro: ${_diametro.toStringAsFixed(2)}',
+              style: TextStyle(fontSize: 24),
+            ),
+          ),
+
+          // Aba Circunferência
+          Center(
+            child: Text(
+              'Circunferência: ${_circunferencia.toStringAsFixed(2)}',
+              style: TextStyle(fontSize: 24),
+            ),
+          ),
+
+          // Aba Área
+          Center(
+            child: Text(
+              'Área: ${_area.toStringAsFixed(2)}',
+              style: TextStyle(fontSize: 24),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
