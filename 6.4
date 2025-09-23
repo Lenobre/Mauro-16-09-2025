@@ -1,0 +1,138 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(CalendarApp());
+
+class CalendarApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Calendário',
+      home: CalendarPage(),
+    );
+  }
+}
+
+class CalendarPage extends StatelessWidget {
+  final DateTime now = DateTime.now();
+
+  // Retorna o número de dias no mês atual
+  int daysInMonth(DateTime date) {
+    var beginningNextMonth = (date.month < 12)
+        ? DateTime(date.year, date.month + 1, 1)
+        : DateTime(date.year + 1, 1, 1);
+    return beginningNextMonth.subtract(Duration(days: 1)).day;
+  }
+
+  // Lista com nomes dos dias da semana (começando por segunda)
+  final List<String> weekdayNames = [
+    'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final int totalDays = daysInMonth(now);
+    final DateTime firstDayOfMonth = DateTime(now.year, now.month, 1);
+    final int startWeekday = firstDayOfMonth.weekday; // 1 (Mon) - 7 (Sun)
+
+    List<TableRow> calendarRows = [];
+
+    // Cabeçalho com os dias da semana
+    calendarRows.add(
+      TableRow(
+        children: weekdayNames
+            .map((day) => Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(8.0),
+                    child: Text(
+                      day,
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ))
+            .toList(),
+      ),
+    );
+
+    int dayCounter = 1;
+    for (int i = 0; i < 6; i++) {
+      List<Widget> rowChildren = [];
+      for (int j = 1; j <= 7; j++) {
+        if (i == 0 && j < startWeekday || dayCounter > totalDays) {
+          rowChildren.add(SizedBox.shrink());
+        } else {
+          DateTime currentDate = DateTime(now.year, now.month, dayCounter);
+          rowChildren.add(
+            TextButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => DayDetailsPage(date: currentDate),
+                  ),
+                );
+              },
+              child: Text('$dayCounter'),
+            ),
+          );
+          dayCounter++;
+        }
+      }
+      calendarRows.add(TableRow(children: rowChildren));
+    }
+
+    String monthName = getMonthName(now.month);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Calendário - $monthName ${now.year}'),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Table(
+          border: TableBorder.all(color: Colors.grey),
+          children: calendarRows,
+        ),
+      ),
+    );
+  }
+
+  String getMonthName(int month) {
+    const List<String> months = [
+      'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+      'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+    ];
+    return months[month - 1];
+  }
+}
+
+class DayDetailsPage extends StatelessWidget {
+  final DateTime date;
+
+  DayDetailsPage({required this.date});
+
+  String getWeekdayName(int weekday) {
+    const List<String> weekdays = [
+      'Segunda-feira', 'Terça-feira', 'Quarta-feira',
+      'Quinta-feira', 'Sexta-feira', 'Sábado', 'Domingo'
+    ];
+    return weekdays[weekday - 1];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    String dayName = getWeekdayName(date.weekday);
+    int dayNumber = date.day;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Detalhes do Dia'),
+      ),
+      body: Center(
+        child: Text(
+          '$dayName, dia $dayNumber',
+          style: TextStyle(fontSize: 24),
+        ),
+      ),
+    );
+  }
+}
